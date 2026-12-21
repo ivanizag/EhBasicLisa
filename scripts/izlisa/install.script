@@ -1,0 +1,7 @@
+idle=1800,100000
+disk=EhBASIC.dc42 600 idle=600,20000 png=install-insert.png
+dclick=180,340 idle=600,30000 png=install-diskette.png
+drag=306,60,660,345 300 idle=600,60000
+drag=190,60,660,345 300 idle=600,60000 png=install-moved.png
+dclick=660,345 idle=600,30000 png=install-disk.png
+power idle=1800,100000

@@ -1,0 +1,4 @@
+idle=1800,100000
+disk=tool.dc42 600 idle=600,20000 png=catalog-insert.png
+click=597,216 300 click=589,118 idle=600,30000 png=catalog-done.png
+power idle=1800,100000

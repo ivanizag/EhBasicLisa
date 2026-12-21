@@ -1,0 +1,7 @@
+idle=1800,100000
+dclick=660,345 idle=600,30000
+dclick=306,60 3000 idle=600,20000
+type=10_PRINT_6*7| 60
+type=RUN| 600 png=test-profile.png
+type=SAVE_"PTEST"| 1200
+power idle=1800,100000
