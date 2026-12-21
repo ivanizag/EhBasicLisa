@@ -1,0 +1,46 @@
+name: tests
+
+# Builds everything, as `make test` does on a desktop: izlisa, the
+# Workshop and the Office System installed from Apple's diskettes, the
+# tool diskette and the ProFile with EhBASIC, then runs the tests in the
+# emulator
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      # izlisa and un7z are built with Go; a toolchain older than their
+      # go.mod asks for downloads the right one
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
+      # Apple's diskettes, downloaded from Bitsavers and checked against
+      # SHA256SUMS by make; the cache only saves fetching them again
+      - name: Restore the diskettes
+        uses: actions/cache@v4
+        with:
+          path: fetched/originals
+          key: diskettes-${{ hashFiles('SHA256SUMS') }}
+
+      - name: Build and test
+        run: make test
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: |
+            out/*.png
+            out/work/*.png
+            out/work/*.log
+          if-no-files-found: ignore

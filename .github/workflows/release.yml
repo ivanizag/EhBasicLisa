@@ -1,0 +1,45 @@
+name: release
+
+# Pushing a version tag (v1.0, v1.2.3...) builds and tests everything and
+# puts the disk images in a draft release named after the tag, to be
+# checked and published by hand from the Releases page:
+#   EhBASIC.dc42   the tool diskette, for a Lisa with the Office System
+#   EhBASIC.image  a 10 MB ProFile with the Office System 3.1 and EhBASIC
+#                  installed, ready to start
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Restore the diskettes
+        uses: actions/cache@v4
+        with:
+          path: fetched/originals
+          key: diskettes-${{ hashFiles('SHA256SUMS') }}
+
+      - name: Build and test
+        run: make test
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "$GITHUB_REF_NAME" --generate-notes \
+            out/EhBASIC.dc42 out/EhBASIC.image
